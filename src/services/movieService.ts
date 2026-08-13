@@ -11,12 +11,26 @@ interface FetchMoviesResponse {
   total_results: number;
 }
 
-export const fetchMovies = async (query: string): Promise<Movie[]> => {
+export interface FetchMoviesParams {
+  query: string;
+  page: number;
+}
+
+export interface FetchMoviesResult {
+  movies: Movie[];
+  totalPages: number;
+}
+
+export const fetchMovies = async ({
+  query,
+  page,
+}: FetchMoviesParams): Promise<FetchMoviesResult> => {
   const response = await axios.get<FetchMoviesResponse>(
     `${BASE_URL}/search/movie`,
     {
       params: {
         query,
+        page,
       },
       headers: {
         Authorization: `Bearer ${TMDB_TOKEN}`,
@@ -24,5 +38,8 @@ export const fetchMovies = async (query: string): Promise<Movie[]> => {
     },
   );
 
-  return response.data.results;
+  return {
+    movies: response.data.results,
+    totalPages: response.data.total_pages,
+  };
 };
